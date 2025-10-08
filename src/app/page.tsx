@@ -7,7 +7,9 @@ export default async function Home() {
   let products: Product[] = [];
   
   try {
-    const response = await fetchProducts();
+    // Load more products to ensure category filtering works properly
+    // DummyJSON has 100 total products, so we'll load all of them
+    const response = await fetchProducts({ limit: 100 });
     products = response.products;
   } catch (error) {
     console.error('Failed to fetch products:', error);

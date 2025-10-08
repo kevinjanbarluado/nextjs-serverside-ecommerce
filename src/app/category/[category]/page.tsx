@@ -38,7 +38,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         </div>
       </div>
       
-      <ProductListing initialProducts={products} />
+      <ProductListing initialProducts={products} skipCategoryFilter={true} />
     </div>
   );
 }

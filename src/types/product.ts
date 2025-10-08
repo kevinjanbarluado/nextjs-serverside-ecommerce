@@ -48,8 +48,14 @@ export interface ProductImageGalleryProps {
   product: Product;
 }
 
+export interface Category {
+  slug: string;
+  name: string;
+  url: string;
+}
+
 export interface FilterComponentProps {
-  categories: string[];
+  categories: Category[];
   brands: string[];
   onFilterChange: (filters: FilterOptions) => void;
   currentFilters: FilterOptions;
@@ -67,6 +73,7 @@ export interface SearchComponentProps {
 
 export interface ProductListingProps {
   initialProducts: Product[];
+  skipCategoryFilter?: boolean; // When true, don't apply category filtering (useful for category pages)
 }
 
 // Page Props Interfaces

@@ -68,8 +68,8 @@ export default function FilterComponent({
           >
             <option key="all-categories" value="">All Categories</option>
             {categories.map((category, index) => (
-              <option key={`category-${index}-${category}`} value={category}>
-                {category.charAt(0).toUpperCase() + category.slice(1)}
+              <option key={`category-${index}-${category.slug}`} value={category.slug}>
+                {category.name}
               </option>
             ))}
           </select>

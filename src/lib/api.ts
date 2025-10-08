@@ -45,7 +45,13 @@ export async function fetchProductById(id: number): Promise<Product> {
   }
 }
 
-export async function fetchCategories(): Promise<string[]> {
+export interface Category {
+  slug: string;
+  name: string;
+  url: string;
+}
+
+export async function fetchCategories(): Promise<Category[]> {
   try {
     const response = await fetch(`${BASE_URL}/categories`, {
       next: { revalidate: 3600 },
@@ -55,7 +61,8 @@ export async function fetchCategories(): Promise<string[]> {
       throw new Error(`Failed to fetch categories: ${response.status}`);
     }
     
-    return await response.json();
+    const categoriesData = await response.json();
+    return categoriesData;
   } catch (error) {
     console.error('Error fetching categories:', error);
     throw error;

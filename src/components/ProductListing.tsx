@@ -1,23 +1,41 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import type { ProductListingProps, Product, FilterOptions, SortOptions } from '@/types/product';
 import ProductCard from '@/components/ProductCard';
 import FilterComponent from '@/components/FilterComponent';
 import SortComponent from '@/components/SortComponent';
 import SearchComponent from '@/components/SearchComponent';
-import { filterProducts, sortProducts, searchProducts, getUniqueBrands, getUniqueCategories } from '@/lib/utils';
+import { filterProducts, sortProducts, searchProducts, getUniqueBrands } from '@/lib/utils';
+import { fetchCategories, type Category } from '@/lib/api';
 
-export default function ProductListing({ initialProducts }: ProductListingProps) {
+export default function ProductListing({ initialProducts, skipCategoryFilter = false }: ProductListingProps) {
   const [products] = useState<Product[]>(initialProducts);
   const [searchQuery, setSearchQuery] = useState('');
   const [filters, setFilters] = useState<FilterOptions>({});
   const [sortOptions, setSortOptions] = useState<SortOptions>({ field: 'title', order: 'asc' });
   const [isLoading, setIsLoading] = useState(false);
+  const [categories, setCategories] = useState<Category[]>([]);
 
-  // Get unique brands and categories for filters
+  // Get unique brands for filters
   const brands = useMemo(() => getUniqueBrands(products), [products]);
-  const categories = useMemo(() => getUniqueCategories(products), [products]);
+
+  // Fetch all available categories from API
+  useEffect(() => {
+    const loadCategories = async () => {
+      try {
+        const allCategories = await fetchCategories();
+        setCategories(allCategories);
+      } catch (error) {
+        console.error('Failed to fetch categories:', error);
+        // Fallback to categories from current products if API fails
+        const fallbackCategories = Array.from(new Set(products.map(product => product.category))).sort();
+        setCategories(fallbackCategories.map(slug => ({ slug, name: slug, url: '' })));
+      }
+    };
+
+    loadCategories();
+  }, [products]);
 
   // Apply search, filter, and sort
   const filteredAndSortedProducts = useMemo(() => {
@@ -28,15 +46,21 @@ export default function ProductListing({ initialProducts }: ProductListingProps)
     // Apply search
     result = searchProducts(result, searchQuery);
     
-    // Apply filters
-    result = filterProducts(result, filters);
+    // Apply filters (skip category filter if skipCategoryFilter is true)
+    if (skipCategoryFilter) {
+      // Remove category from filters to avoid double-filtering
+      const { category, ...otherFilters } = filters;
+      result = filterProducts(result, otherFilters);
+    } else {
+      result = filterProducts(result, filters);
+    }
     
     // Apply sorting
     result = sortProducts(result, sortOptions);
     
     setIsLoading(false);
     return result;
-  }, [products, searchQuery, filters, sortOptions]);
+  }, [products, searchQuery, filters, sortOptions, skipCategoryFilter]);
 
   const handleSearchChange = (query: string) => {
     setSearchQuery(query);
